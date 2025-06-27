@@ -1,0 +1,31 @@
+{
+  "name": "Secplus",
+  "version": "1.0.0",
+  "description": "Encode and decode Security+ 2.0 packets from garage door openers",
+  "keywords": "security, garage, door, opener, communication",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/argilo/secplus.git"
+  },
+  "authors": [
+    {
+      "name": "Clayton Smith",
+      "email": "argilo@gmail.com",
+      "maintainer": true
+    }
+  ],
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://github.com/argilo/secplus",
+  "dependencies": {},
+  "frameworks": [
+    "arduino",
+    "espidf"
+  ],
+  "platforms": "*",
+  "headers": "secplus.h",
+  "export": {
+    "include": [
+      "src/*"
+    ]
+  }
+}
