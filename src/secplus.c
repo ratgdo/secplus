@@ -9,6 +9,14 @@
 
 #include "secplus.h"
 
+/* On the ESP8266, const data stays in RAM unless it is marked PROGMEM. */
+#ifdef ESP8266
+#include <sys/pgmspace.h>
+#else
+#define PROGMEM
+#define pgm_read_byte(addr) (*(addr))
+#endif
+
 int8_t encode_v1(const uint32_t rolling, uint32_t fixed, uint8_t *symbols1,
                  uint8_t *symbols2) {
   uint32_t rolling_reversed = 0;
@@ -195,15 +203,15 @@ static int8_t v2_combine_halves(const uint8_t frame_type,
   return 0;
 }
 
-static const int8_t ORDER[16] = {9,  33, 6, -1, 24, 18, 36, -1,
-                                 24, 36, 6, -1, -1, -1, -1, -1};
-static const int8_t INVERT[16] = {6, 2, 1, -1, 7,  5,  3,  -1,
-                                  4, 0, 5, -1, -1, -1, -1, -1};
+static const int8_t ORDER[16] PROGMEM = {9,  33, 6, -1, 24, 18, 36, -1,
+                                         24, 36, 6, -1, -1, -1, -1, -1};
+static const int8_t INVERT[16] PROGMEM = {6, 2, 1, -1, 7,  5,  3,  -1,
+                                          4, 0, 5, -1, -1, -1, -1, -1};
 
 static void v2_scramble(const uint32_t *parts, const uint8_t frame_type,
                         uint8_t *packet_half) {
-  const int8_t order = ORDER[packet_half[0] >> 4];
-  const int8_t invert = INVERT[packet_half[0] & 0xf];
+  const int8_t order = pgm_read_byte(&ORDER[packet_half[0] >> 4]);
+  const int8_t invert = pgm_read_byte(&INVERT[packet_half[0] & 0xf]);
   int8_t i;
   uint8_t out_offset = 10;
   int8_t end;
@@ -236,14 +244,14 @@ static void v2_scramble(const uint32_t *parts, const uint8_t frame_type,
 
 static int8_t v2_unscramble(const uint8_t frame_type, const uint8_t indicator,
                             const uint8_t *packet_half, uint32_t *parts) {
-  const int8_t order = ORDER[indicator >> 4];
-  const int8_t invert = INVERT[indicator & 0xf];
+  const int8_t order = pgm_read_byte(&ORDER[indicator >> 4]);
+  const int8_t invert = pgm_read_byte(&INVERT[indicator & 0xf]);
   int8_t i;
   uint8_t out_offset = 10;
   const int8_t end = (frame_type == 0 ? 8 : 0);
   uint32_t parts_permuted[3] = {0, 0, 0};
 
-  if ((order == -1) || (invert == -1)) {
+  if ((order | invert) < 0) {
     return -1;
   }
 
